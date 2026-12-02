@@ -3375,12 +3375,27 @@ lemma kL {u:Y}{p:B9}{bl:Nat}{l:Z D}(b:(l.map fun w:D=>cond (gP u p.d.toNat bl (p
  obtain⟨w',a',rfl⟩:=Aj.mp a;have hv:=sum_eq_zero_iff.mp b _ (Qm a')
  cases hnb:gP u p.d.toNat bl (pM p) (iy p.d.toNat w'.1);simp[hnb] at hv;exact jX hnb
 lemma sy {u d p z}(h:eI d z=H):em u d p z=H:=by unfold em;change (((eI d z||_)||_)=H);rw[h];rfl
-def jx (l:Y)(s:lu)(a b z:Nat)(i h:Y):Y:= let(d,c,v,k,j,n,m):=s;let e:=not (M (L k a) 0);let f:=not (M (L k b) 0);cond (M v (Dn (cond i 0 (cond e 0 1)) (cond h 0 (cond f 0 1)))) (let g:=Dn (cond i 0 (cond (M (L j a) 0) 0 1)) (cond h 0 (cond (M (L j b) 0) 0 1));cond (Db (Nat.succ g) c) (or (and (Db (Dn g 2) c) (and e f)) (E (L z d) fun o=>gP l d n m o)) (cond (Db g c) (lx d (L z d)) J)) J
+def compatible (v:Nat)(ba bb:Y):Y:=
+ cond ba (cond bb (M v 2) (M v 1)) (cond bb (M v 1) (M v 0))
+def jx (l:Y)(s:lu)(a b z:Nat)(i h:Y):Y:=
+ let(d,c,v,k,j,n,m):=s
+ let e:=not (M (L k a) 0)
+ let f:=not (M (L k b) 0)
+ cond (compatible v (not (or i e)) (not (or h f)))
+   (E (Dn (cond i 0 (cond (M (L j a) 0) 0 1)) (cond h 0 (cond (M (L j b) 0) 0 1))) fun g=>
+     cond (Db (Nat.succ g) c)
+       (or (and (Db (Dn g 2) c) (and e f)) (E (L z d) fun o=>gP l d n m o))
+       (cond (Db g c) (lx d (L z d)) J))
+   J
+lemma compatible_eq (v:Nat)(i h a b:Y):
+    compatible v (not (or i a)) (not (or h b))=
+      M v (Dn (cond i 0 (cond a 0 1)) (cond h 0 (cond b 0 1))):= by
+  cases i<;>cases h<;>cases a<;>cases b<;>rfl
 lemma la {m k c p q i j op g n}(hq:lG m k c p q)(hi:i<c.length)(hj:j<c.length)(hf:i≠j)(nd:(c.map G).Nodup)(h:jx m q (1<<<i) (1<<<j) (V op (c.getD i C).1 (c.getD j C).1).toNat g n=H) : let a:=c.getD i C;let b:=c.getD j C;let z:=V op a.1 b.1;let rest:=(il c a b g n).map G
  rest.all (em m p.d p.w)=H/\
  k+p.p+(!em m p.d p.w z).toNat<p.b+(rest.countP (eI p.d)+if eI p.d z=H then 1 else 0)/\
  (em m p.d p.w z=H\/(em m p.d p.w a.1=H/\em m p.d p.w b.1=H)):=by
- rcases q with⟨d,ht,v,av,cM,bl,pm⟩;obtain⟨rfl,hy,rfl,rfl,rfl,s,h4⟩:=hq;simp only[jx,lj,kt,s i hi,s j hj,h4 i hi,h4 j hj,R] at h;set a:=c.getD i C;set b:=c.getD j C;set z:=V op a.1 b.1;set rest:=il c a b g n;have ha:a∈c:=(by simp[a,Ah hi]);have y:b∈c:=(by simp[b,Ah hj]);have h3:a≠b:=fun eq=>hf ((DG nd (hi:=by simpa using hi) (hj:=by simpa using hj)).mp (by simpa[a,b,A1,Ah hi,Ah hj] using Az G eq))
+ rcases q with⟨d,ht,v,av,cM,bl,pm⟩;obtain⟨rfl,hy,rfl,rfl,rfl,s,h4⟩:=hq;simp only[jx,compatible_eq,lj,kt,s i hi,s j hj,h4 i hi,h4 j hj,R] at h;set a:=c.getD i C;set b:=c.getD j C;set z:=V op a.1 b.1;set rest:=il c a b g n;have ha:a∈c:=(by simp[a,Ah hi]);have y:b∈c:=(by simp[b,Ah hj]);have h3:a≠b:=fun eq=>hf ((DG nd (hi:=by simpa using hi) (hj:=by simpa using hj)).mp (by simpa[a,b,A1,Ah hi,Ah hj] using Az G eq))
  set e:D->Nat:=fun w=>cond (gP m p.d.toNat bl (pM p) (iy p.d.toNat w.1)) 0 1;cases hu:M (c.map e).sum (Dn (cond g 0 (e a)) (cond n 0 (e b))) with
  | false=>rw[hu] at h;cases h
  | true=>
@@ -3569,46 +3584,46 @@ def bF (g:Qf)(k st n:Nat):Y:=s6 g fun fk=>fB (fk k) st n
 lemma uQ {g k st a b}(h1:bF g k st a=H)(h2:bF g k (st+a) b=H):bF g k st (a+b)=H:=by simp only[bF,lD] at h1 h2 ⊢;exact iH h1 h2
 def uk (g:Qf)(k:Nat):Prop:=∀ i < (g.f k).1,tp z4 (uf g).toNat (eF H g) (g.o.map (fN g.m)) (g.a.map (iO g.m)) g k i=H
 lemma aF {g k n}(h:bF g k 0 n=H)(e:(g.f k).1=n):uk g k:=fun i hi=>by simp only[bF,lD] at h;exact fP h i (AU _) (by omega)
-def rowBlocks (test : Nat → Nat → Bool) (tail : Nat) : Nat → Prop
-  | 0 => test 0 tail = true
-  | q+1 => rowBlocks test tail q ∧ test (tail + 12*q) 12 = true
+def rowBlocks (test:Nat->Nat->Y) (tail:Nat):Nat->Prop
+  | 0 => test 0 tail=H
+  | q+1 => rowBlocks test tail q ∧ test (tail+36*q) 36=H
 
-def budgetBlocks (test : Nat → Nat → Nat → Bool) (rows : Nat → Nat) : Nat → Prop
-  | 0 => rowBlocks (test 0) (rows 0 % 12) (rows 0 / 12)
-  | k+1 => budgetBlocks test rows k ∧ rowBlocks (test (k+1)) (rows (k+1) % 12) (rows (k+1) / 12)
+def budgetBlocks (test:Nat->Nat->Nat->Y) (rows:Nat->Nat):Nat->Prop
+  | 0 => rowBlocks (test 0) (rows 0%36) (rows 0/36)
+  | k+1 => budgetBlocks test rows k ∧ rowBlocks (test (k+1)) (rows (k+1)%36) (rows (k+1)/36)
 
-lemma joinRowBlocks (test : Nat → Nat → Bool)
-    (join : ∀ s a b, test s a = true → test (s+a) b = true → test s (a+b) = true)
-    (tail count : Nat) (h : rowBlocks test tail count) : test 0 (tail + 12*count) = true := by
+lemma joinRowBlocks (test:Nat->Nat->Y)
+    (join:∀ s a b, test s a=H->test (s+a) b=H->test s (a+b)=H)
+    (tail count:Nat) (h:rowBlocks test tail count):test 0 (tail+36*count)=H:=by
   induction count with
   | zero => simpa only [rowBlocks, Nat.mul_zero, Nat.add_zero] using h
   | succ q ih =>
-    have x := join 0 (tail+12*q) 12 (ih h.1) (by simpa using h.2)
+    have x:=join 0 (tail+36*q) 36 (ih h.1) (by simpa using h.2)
     simpa [Nat.mul_succ, Nat.add_assoc] using x
 
-lemma readBudget {test rows top} (h : budgetBlocks test rows top) (k : Nat) (hk : k ≤ top) :
-    rowBlocks (test k) (rows k % 12) (rows k / 12) := by
+lemma readBudget {test rows top} (h:budgetBlocks test rows top) (k:Nat) (hk:k≤top) :
+    rowBlocks (test k) (rows k%36) (rows k/36):=by
   induction top with
-  | zero => obtain rfl : k = 0 := by omega
+  | zero => obtain rfl:k=0:=by omega
             exact h
   | succ j ih =>
-    by_cases e : k = j+1
+    by_cases e:k=j+1
     · subst k; exact h.2
     · exact ih h.1 (by omega)
 
 lemma checkedRows {test rows top}
-    (join : ∀ k s a b, test k s a = true → test k (s+a) b = true → test k s (a+b) = true)
-    (h : budgetBlocks test rows top) (k : Nat) (hk : k ≤ top) : test k 0 (rows k) = true := by
-  have x := joinRowBlocks (test k) (join k) _ _ (readBudget h k hk)
+    (join:∀ k s a b, test k s a=H->test k (s+a) b=H->test k s (a+b)=H)
+ (h:budgetBlocks test rows top) (k:Nat) (hk:k≤top):test k 0 (rows k)=H:=by
+  have x:=joinRowBlocks (test k) (join k) _ _ (readBudget h k hk)
   simpa only [Nat.mod_add_div] using x
 
-lemma signedBudget (g : Qf) (top : Nat)
-    (h : budgetBlocks (bF g) (fun k => (g.f k).1) top := by
+lemma signedBudget (g:Qf)(top:Nat)
+ (h:budgetBlocks (bF g) (fun k => (g.f k).1) top:=by
       repeat' (whnf; apply And.intro)
-      all_goals change _ = true
+      all_goals change _=H
       all_goals decide +kernel) :
-    ∀ k ≤ top, uk g k :=
-  fun k hk => aF (checkedRows (fun _ _ _ _ => uQ) h k hk) rfl
+    ∀ k≤top, uk g k :=
+  fun k hk => aF (checkedRows (fun _ _ _ _=> uQ) h k hk) rfl
 
 def un (g:Qf)(prior:NN):Y:=tH (j9 H g.m) fun arr=>(fT g.m (fun j=>(arr.getD j (0,0)).1)==AO)&&(fT g.m (fun j=>(arr.getD j (0,0)).2)==0)&&g.o.all (fun c=>hZ g.m c prior)&&g.a.all (fun p=>p.all eO&&hG (uf g) (p.map eo))
 lemma xl (g:Qf)(h:Nat)(c:NN)(f:∀ q,fL H (eu q) (e6 q) (c q))(b:un g c=H)(n:∀ k ≤ h,uk g k):∀ k ≤ h,∀ idx < (g.f k).1,u1 H (uf g) k (eA H g J k idx).toFinset:=by
@@ -3965,21 +3980,21 @@ def ul (fms:LP)(cs:Nat->Q9)(g:Qf)(k:Nat):Prop:=∀ i < (g.t k).1,t0 z4 (uf g).to
 def um (fms:LP)(cs:Nat->Q9)(g:Qf)(k:Nat):Prop:=∀ i < (g.f k).1,tc z4 (uf g).toNat (eF J g) (fms.map fun p=>(1<<<p.1,p.2)) cs (g.o.map (fN g.m)) (g.a.map (iO g.m)) g k i=H
 lemma uM {fms cs g k n}(h:uK fms cs g k 0 n=H)(e:(g.t k).1=n):ul fms cs g k:=fun i hi=>by simp only[uK,kq] at h;exact fP h i (AU _) (by omega)
 lemma uN {fms cs g k n}(h:uL fms cs g k 0 n=H)(e:(g.f k).1=n):um fms cs g k:=fun i hi=>by simp only[uL,kq] at h;exact fP h i (AU _) (by omega)
-lemma positiveBudget (fms : LP) (cs : Nat → Q9) (g : Qf) (top : Nat)
-    (h : budgetBlocks (uK fms cs g) (fun k => (g.t k).1) top := by
-      repeat' (whnf; apply And.intro)
-      all_goals change _ = true
+lemma positiveBudget (fms:LP)(cs:Nat->Q9)(g:Qf)(top:Nat)
+ (h:budgetBlocks (uK fms cs g) (fun k=>(g.t k).1) top:=by
+      repeat'(whnf;apply And.intro)
+      all_goals change _=H
       all_goals decide +kernel) :
-    ∀ k ≤ top, ul fms cs g k :=
-  fun k hk => uM (checkedRows (fun _ _ _ _ => u8) h k hk) rfl
+    ∀ k≤top, ul fms cs g k :=
+  fun k hk=>uM (checkedRows (fun _ _ _ _=>u8) h k hk) rfl
 
-lemma mixedBudget (fms : LP) (cs : Nat → Q9) (g : Qf) (top : Nat)
-    (h : budgetBlocks (uL fms cs g) (fun k => (g.f k).1) top := by
-      repeat' (whnf; apply And.intro)
-      all_goals change _ = true
+lemma mixedBudget (fms:LP)(cs:Nat->Q9)(g:Qf)(top:Nat)
+ (h:budgetBlocks (uL fms cs g) (fun k=>(g.f k).1) top:=by
+      repeat'(whnf;apply And.intro)
+      all_goals change _=H
       all_goals decide +kernel) :
-    ∀ k ≤ top, um fms cs g k :=
-  fun k hk => uN (checkedRows (fun _ _ _ _ => u9) h k hk) rfl
+    ∀ k≤top, um fms cs g k :=
+  fun k hk=>uN (checkedRows (fun _ _ _ _=>u9) h k hk) rfl
 
 def uo (g:Qf)(prior:NN):Y:=tH (j9 J g.m) fun arr=>(fT g.m (fun j=>(arr.getD j (0,0)).1)==AO)&&(fT g.m (fun j=>(arr.getD j (0,0)).2)==0)&&iG (fun j=>(arr.getD j (0,0)).1) (fun j=>(arr.getD j (0,0)).2)&&g.o.all (fun c=>hZ g.m c prior)&&g.a.all (fun p=>p.all eO&&hG (uf g) (p.map eo))
 lemma xB (b:Nat->Q9)(c:∀ id,uj (b id))(g:Qf)(m:Nat)(l:NN)(n:∀ q,fH (eu q) (e6 q) (l q))(f:uo g l=H)(s:∀ k ≤ m,ul (fO (uf g)) b g k)(t:∀ k ≤ m,um (fO (uf g)) b g k):∀ k ≤ m,(∀ idx < (g.t k).1,u1 J (uf g) k (eA J g H k idx).toFinset)/\(∀ idx < (g.f k).1,u2 (uf g) k (eA J g J k idx).toFinset):=by
@@ -4081,12 +4096,12 @@ lemma ux {coreData:NN}{st len:Nat}(h:(range len).all (fun d=>let c:=uA (coreData
  uj (uA (coreData id)):=by
  have a:=Ae.mp h (id-st) (AM.mpr (by omega));simp only[Nat.add_sub_cancel' hlo,X,A6] at a;exact xh a.1 a.2
 lemma uJ {cores g ks}(hints:Nat)(hcv:∀ id,uj (cores id))(hk:ui ks)(hgm:uo g (bB ks)=H)(hT:∀ j ≤ g.cap,ul (fO (uf g)) cores g j)(hF:∀ j ≤ g.cap,um (fO (uf g)) cores g j)(hok:(gN g g.cap 0 (h7 g.m)&&eD (uf g)&&el (uf g) (h7 g.m) (eg g.m hints)&&decide ((eg g.m hints).map G=h7 g.m))=H):ui ((g.m,g.cap+1)::ks):=by simp only[X,A6] at hok;exact jB (vu hcv (uR ks hk) hgm hT hF hok.1.1.1 hok.1.1.2 hok.1.2 hok.2) hk
-lemma u4 {g ks} (hints : Nat) (hk : uh H ks)
-    (hok : (un g (bB ks) && fV g g.cap 0 (h7 g.m) && eD (uf g) && el (uf g) (h7 g.m) (eg g.m hints) && decide ((eg g.m hints).map G = h7 g.m)) = H)
-    (rows : budgetBlocks (bF g) (fun k => (g.f k).1) g.cap := by
-      repeat' (whnf; apply And.intro)
-      all_goals change _ = true
-      all_goals decide +kernel) : uh H ((g.m,g.cap+1)::ks) := by
+lemma u4 {g ks} (hints:Nat) (hk:uh H ks)
+    (hok:(un g (bB ks) && fV g g.cap 0 (h7 g.m) && eD (uf g) && el (uf g) (h7 g.m) (eg g.m hints) && decide ((eg g.m hints).map G=h7 g.m))=H)
+ (rows:budgetBlocks (bF g) (fun k=>(g.f k).1) g.cap:=by
+      repeat'(whnf;apply And.intro)
+      all_goals change _=H
+      all_goals decide +kernel):uh H ((g.m,g.cap+1)::ks):=by
   simp only [X,A6] at hok
   exact uu (jn (g:=g) (bS ks hk) hok.1.1.1.1 (signedBudget g g.cap rows) hok.1.1.1.2 hok.1.1.2 hok.1.2 hok.2) hk
 end
